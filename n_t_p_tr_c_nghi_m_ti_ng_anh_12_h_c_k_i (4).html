@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ôn tập Trắc nghiệm Tiếng Anh 12 - Học kì I</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Be Vietnam Pro', 'system-ui', '-apple-system', 'sans-serif'],
+                    },
+                    colors: {
+                        quiz: {
+                            bg: '#130b09',
+                            card: '#1f120e',
+                            amber: '#d97706',
+                            gold: '#f59e0b',
+                            green: '#10b981',
+                            red: '#ef4444'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #130b09;
+            background-image:
+                radial-gradient(at 10% 15%, rgba(217, 119, 6, 0.22) 0px, transparent 50%),
+                radial-gradient(at 90% 85%, rgba(185, 28, 28, 0.20) 0px, transparent 50%);
+            background-attachment: fixed;
+            min-height: 100vh;
+            color: #ffffff;
+            font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+        }
+
+        .option-card {
+            transition: all 0.15s ease-out;
+            box-shadow: 0 4px 0 rgba(0, 0, 0, 0.35);
+        }
+        .option-card:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 0 rgba(0, 0, 0, 0.45);
+        }
+        .option-card:active:not(:disabled) {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 rgba(0, 0, 0, 0.35);
+        }
+
+        .correct-choice {
+            background-color: #10b981 !important;
+            border-color: #34d399 !important;
+            color: #ffffff !important;
+            box-shadow: 0 4px 0 #059669 !important;
+        }
+
+        .wrong-choice {
+            background-color: #ef4444 !important;
+            border-color: #f87171 !important;
+            color: #ffffff !important;
+            box-shadow: 0 4px 0 #dc2626 !important;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+        .animate-shake {
+            animation: shake 0.3s ease-in-out;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.25s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .passage-scroll::-webkit-scrollbar { width: 6px; }
+        .passage-scroll::-webkit-scrollbar-track { background: rgba(0,0,0,0.2); border-radius: 999px; }
+        .passage-scroll::-webkit-scrollbar-thumb { background: rgba(217, 119, 6, 0.5); border-radius: 999px; }
+
+        /* Hiệu ứng chữ cầu vồng (Rainbow) chuyển động nổi bật */
+        @keyframes rainbowFlow {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        .rainbow-text {
+            background: linear-gradient(90deg, #ff2a85, #ff9e00, #ffe600, #00f5a0, #00d9f5, #c084fc, #ff2a85);
+            background-size: 300% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            animation: rainbowFlow 4s linear infinite;
+            filter: drop-shadow(0 0 10px rgba(255, 77, 141, 0.45));
+        }
+        .rainbow-pill {
+            background: rgba(19, 11, 9, 0.85);
+            border: 1.5px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 0 20px rgba(255, 42, 133, 0.3), 0 0 30px rgba(0, 217, 245, 0.2);
+        }
+    </style>
+</head>
+<body class="text-white font-sans antialiased min-h-screen flex flex-col justify-between selection:bg-amber-500 selection:text-white">
+
+    <!-- Header -->
+    <header class="w-full bg-quiz-card/90 backdrop-blur-md border-b border-amber-500/25 px-4 py-3 md:sticky md:top-0 z-50">
+        <div class="max-w-4xl mx-auto flex flex-col md:flex-row justify-between items-center gap-3">
+            <div class="flex items-center justify-between w-full md:w-auto gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="bg-gradient-to-tr from-amber-600 to-red-600 text-white p-2 rounded-xl shadow-md flex items-center justify-center w-10 h-10 font-black text-xl shrink-0">
+                        <i class="fa-solid fa-language"></i>
+                    </div>
+                    <div>
+                        <h1 class="font-extrabold text-base md:text-lg text-amber-300 tracking-wide">TIẾNG ANH 12 — HỌC KÌ I</h1>
+                        <p class="text-xs text-amber-100/70 font-medium" id="headerSub">Đề cương THCS&THPT Chu Văn An - Hiệp Thạnh</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Nút bật/tắt Tráo câu & Tráo đáp án -->
+            <div class="flex items-center gap-2 w-full md:w-auto justify-end flex-wrap">
+                <button onclick="toggleShuffle()" id="shuffleBtn" class="bg-amber-950/80 hover:bg-amber-900 text-amber-200 text-xs font-semibold px-3 py-2 rounded-xl border border-amber-500/30 transition flex items-center gap-1.5 shrink-0 cursor-pointer">
+                    <i class="fa-solid fa-shuffle"></i>
+                    <span id="shuffleText">Tráo đề: Tắt</span>
+                </button>
+                <button onclick="toggleShuffleOptions()" id="shuffleOptBtn" class="bg-amber-950/80 hover:bg-amber-900 text-amber-200 text-xs font-semibold px-3 py-2 rounded-xl border border-amber-500/30 transition flex items-center gap-1.5 shrink-0 cursor-pointer">
+                    <i class="fa-solid fa-dice"></i>
+                    <span id="shuffleOptText">Tráo đáp án: Bật</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Tabs chọn phần thi -->
+        <div class="max-w-4xl mx-auto mt-2.5 pt-2 border-t border-amber-500/15 grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs md:text-sm font-bold">
+            <button onclick="changePart(1)" class="part-tab px-3 py-2 rounded-xl border border-amber-500/40 transition flex items-center justify-center gap-2 bg-gradient-to-r from-amber-600 to-red-600 text-white shadow cursor-pointer" data-part="1">
+                <i class="fa-solid fa-file-pen"></i>
+                <span id="tab1Text">I. Cloze Test</span>
+            </button>
+            <button onclick="changePart(2)" class="part-tab px-3 py-2 rounded-xl border border-amber-500/25 transition flex items-center justify-center gap-2 bg-amber-950/60 text-amber-200 hover:bg-amber-900/70 cursor-pointer" data-part="2">
+                <i class="fa-solid fa-book-open-reader"></i>
+                <span id="tab2Text">II. Reading Comp.</span>
+            </button>
+            <button onclick="changePart(3)" class="part-tab px-3 py-2 rounded-xl border border-amber-500/25 transition flex items-center justify-center gap-2 bg-amber-950/60 text-amber-200 hover:bg-amber-900/70 cursor-pointer" data-part="3">
+                <i class="fa-solid fa-bullhorn"></i>
+                <span id="tab3Text">III. Announcement</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-grow max-w-4xl w-full mx-auto p-4 flex flex-col justify-center my-auto">
+
+        <!-- Màn hình làm bài -->
+        <div id="quizScreen" class="flex flex-col gap-4">
+
+            <!-- Progress & Score -->
+            <div class="bg-quiz-card border border-amber-500/30 rounded-2xl p-4 flex items-center justify-between gap-3 shadow-xl">
+                <div class="flex items-center gap-3 flex-grow">
+                    <span id="questionCounter" class="bg-amber-950/80 text-amber-200 text-xs font-bold px-3 py-1.5 rounded-lg border border-amber-500/30 whitespace-nowrap">
+                        Đề 1 / 1
+                    </span>
+                    <div class="flex-grow bg-black/50 h-3 rounded-full overflow-hidden border border-amber-900/60">
+                        <div id="progressBar" class="bg-gradient-to-r from-amber-500 to-red-500 h-full rounded-full transition-all duration-200 w-0"></div>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2.5 text-sm font-extrabold pl-1">
+                    <div class="text-quiz-green flex items-center gap-1 bg-green-950/50 px-2.5 py-1 rounded-lg border border-green-800/40">
+                        <i class="fa-solid fa-check"></i>
+                        <span id="scoreCorrect">0</span>
+                    </div>
+                    <div class="text-quiz-red flex items-center gap-1 bg-red-950/50 px-2.5 py-1 rounded-lg border border-red-800/40">
+                        <i class="fa-solid fa-xmark"></i>
+                        <span id="scoreIncorrect">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Thẻ câu hỏi -->
+            <div class="bg-quiz-card border border-amber-500/30 rounded-3xl p-5 md:p-8 shadow-2xl relative flex flex-col justify-between min-h-[380px]">
+
+                <div>
+                    <div class="mb-3 flex items-center justify-between gap-2 flex-wrap">
+                        <span id="topicTag" class="text-[11px] font-bold tracking-wider uppercase px-2.5 py-1 rounded-md bg-amber-950/80 text-amber-300 border border-amber-500/30">
+                            ĐỀ 1
+                        </span>
+                        <span id="subCounter" class="text-[11px] font-semibold text-amber-200/70">
+                        </span>
+                    </div>
+
+                    <!-- Khối đoạn văn đọc hiểu / Cloze test / Announcement -->
+                    <div id="contextBox" class="passage-scroll mb-5 p-4 md:p-5 rounded-2xl bg-black/45 border border-amber-500/30 text-amber-50/95 text-sm md:text-[15px] leading-relaxed max-h-72 overflow-y-auto shadow-inner">
+                    </div>
+
+                    <h2 id="questionText" class="text-base md:text-lg font-bold leading-relaxed text-white mb-5">
+                    </h2>
+
+                    <!-- Lựa chọn đáp án -->
+                    <div id="optionsContainer" class="flex flex-col gap-4 mb-6">
+                    </div>
+                </div>
+
+                <!-- Gợi ý phím tắt trên máy tính -->
+                <div id="shortcutHint" class="mb-3 text-[11px] text-amber-200/60 flex flex-wrap items-center gap-x-4 gap-y-1">
+                    <span>Chọn đáp án trực tiếp cho từng câu hỏi • <strong class="text-amber-300">[Space / Enter]</strong> Đề tiếp theo</span>
+                </div>
+
+                <!-- Nút Đề tiếp theo -->
+                <div id="nextBtnContainer" class="hidden justify-end pt-3 border-t border-amber-500/20 fade-in">
+                    <button onclick="goToNextQuestion()" class="w-full sm:w-auto px-6 py-3 bg-gradient-to-r from-amber-600 to-red-600 hover:opacity-95 text-white font-bold text-sm md:text-base rounded-xl shadow-lg transition transform active:scale-95 flex items-center justify-center gap-2 cursor-pointer">
+                        <span>Đề tiếp theo</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Màn hình kết quả -->
+        <div id="resultScreen" class="hidden bg-quiz-card border border-amber-500/30 rounded-3xl p-6 md:p-10 shadow-2xl text-center flex-col items-center my-auto">
+            <div class="w-20 h-20 bg-gradient-to-tr from-amber-500 to-red-600 rounded-full flex items-center justify-center text-4xl mb-4 shadow-xl">
+                <i class="fa-solid fa-trophy text-white"></i>
+            </div>
+            <h2 class="text-2xl md:text-3xl font-extrabold mb-1 text-white">HOÀN THÀNH BÀI ÔN TẬP!</h2>
+            <p id="resultSubtitle" class="text-amber-200/80 text-sm mb-6"></p>
+
+            <div class="grid grid-cols-3 gap-3 w-full max-w-md mb-8">
+                <div class="bg-black/40 border border-amber-500/25 p-3.5 rounded-2xl flex flex-col items-center">
+                    <span class="text-xs text-amber-300 font-semibold mb-1">Tổng số câu</span>
+                    <span id="resultTotal" class="text-2xl font-black text-white">0</span>
+                </div>
+                <div class="bg-green-950/40 border border-green-500/40 p-3.5 rounded-2xl flex flex-col items-center">
+                    <span class="text-xs text-quiz-green font-semibold mb-1">Số câu đúng</span>
+                    <span id="resultCorrect" class="text-2xl font-black text-quiz-green">0</span>
+                </div>
+                <div class="bg-black/40 border border-amber-500/25 p-3.5 rounded-2xl flex flex-col items-center">
+                    <span class="text-xs text-amber-300 font-semibold mb-1">Tỉ lệ đúng</span>
+                    <span id="resultAccuracy" class="text-2xl font-black text-amber-400">0%</span>
+                </div>
+            </div>
+
+            <button onclick="restartQuiz()" class="w-full max-w-md py-4 bg-gradient-to-r from-amber-600 to-red-600 hover:opacity-95 text-white font-extrabold text-lg rounded-2xl shadow-lg transition transform hover:-translate-y-1 active:translate-y-0 flex items-center justify-center gap-2 cursor-pointer">
+                <i class="fa-solid fa-rotate-right"></i> LÀM LẠI
+            </button>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="w-full text-center py-4 px-4 text-xs text-amber-200/50 flex flex-col items-center gap-2.5">
+        <span id="footerSummary">Đề cương ôn tập Học kì I môn Tiếng Anh 12 • THCS&THPT Chu Văn An</span>
+        <div class="rainbow-pill inline-flex items-center gap-2 px-5 py-2 rounded-full">
+            <i class="fa-solid fa-sparkles text-amber-300 text-xs"></i>
+            <span class="rainbow-text font-extrabold text-sm md:text-base tracking-wide">Cre: Hào Quang</span>
+        </div>
+    </footer>
+
+    <script>
+        // =================== PHẦN I: CLOZE TEST (6 ĐỀ - 24 CÂU) ===================
+        const clozePassages = [
+            {
+                title: "Cloze Test • Đề 1: Urbanisation in Rural Areas",
+                passage: `<div class="mb-2 text-center"><span class="inline-block px-3 py-1 rounded-full bg-yellow-400 text-black font-black text-xs md:text-sm tracking-wider uppercase shadow">🔑 TỪ KHÓA: RURAL</span></div>
+                <div class="font-bold text-amber-300 mb-2 uppercase text-center">URBANISATION IN RURAL AREAS</div>
+                <p class="mb-2">Urbanisation in rural areas is when villages and small towns start to grow and become more like cities. This happens <span class="text-amber-400 font-bold">(1) ______</span> people move from big cities to the countryside, looking for a quieter life or better job opportunities. As more people move to the countryside, these places start to change. New houses, schools, and shops are built. Roads are improved, and there might be more buses and trains.</p>
+                <p><span class="text-amber-400 font-bold">(2) _______</span>, urbanisation in rural areas can bring more jobs. When new businesses open, they need workers. This helps local people find work without moving to the city. Better schools and hospitals can also be built, improving the quality of life for everyone. However, there are also <span class="text-amber-400 font-bold">(3) ______</span> problems. As more people move to rural areas, the cost of living can go up. Houses become more expensive, and some people might find it hard to <span class="text-amber-400 font-bold">(4) _______</span> a home. There can also be more traffic and pollution. Natural areas might be destroyed to make way for new buildings.</p>`,
+                questions: [
+                    { q: "Question 1: Choose the correct word for blank (1).", opts: ["when", "which", "whose", "whom"], ans: 0 },
+                    { q: "Question 2: Choose the correct word for blank (2).", opts: ["Therefore", "As a result", "Moreover", "Nevertheless"], ans: 2 },
+                    { q: "Question 3: Choose the correct word for blank (3).", opts: ["every", "some", "much", "all"], ans: 1 },
+                    { q: "Question 4: Choose the correct word for blank (4).", opts: ["seek", "expand", "reach", "afford"], ans: 3 }
+                ]
+            },
+            {
+                title: "Cloze Test • Đề 2: Human Populations & Urbanization",
+                passage: `<div class="mb-2 text-center"><span class="inline-block px-3 py-1 rounded-full bg-yellow-400 text-black font-black text-xs md:text-sm tracking-wider uppercase shadow">🔑 TỪ KHÓA: POPULATIONS</span></div>
+                <p class="mb-2">Human populations have tended to increase over time. As more people were born, small groups of individuals found reasons to come together to <span class="text-amber-400 font-bold">(1) ______</span> groups and, with the advent of agriculture, small sedentary communities. A small number of these settlements grew into what we now call cities. This kind of growth often <span class="text-amber-400 font-bold">(2) ______</span> with a shift from one way of organizing labor to another.</p>
+                <p>The world population has grown significantly and our economies have become more industrialized over the past few hundred years. As a result, <span class="text-amber-400 font-bold">(3) ______</span> people have moved into cities. This process is known as urbanization. Even after cities emerged, <span class="text-amber-400 font-bold">(4) ______</span>, a large majority of people lived and worked in rural areas. It was not until large-scale industrialization began in the eighteenth century that cities really began to boom. Nearly half of all people who now live in urban areas are attracted by jobs in manufacturing and the professions, as well as by increased opportunities for education and entertainment.</p>`,
+                questions: [
+                    { q: "Question 1: Choose the correct word for blank (1).", opts: ["make", "form", "set", "create"], ans: 1 },
+                    { q: "Question 2: Choose the correct word for blank (2).", opts: ["devotes", "concentrates", "corresponds", "cooperates"], ans: 2 },
+                    { q: "Question 3: Choose the correct word for blank (3).", opts: ["much", "each", "another", "many"], ans: 3 },
+                    { q: "Question 4: Choose the correct word for blank (4).", opts: ["however", "therefore", "moreover", "because"], ans: 0 }
+                ]
+            },
+            {
+                title: "Cloze Test • Đề 3: Megacities & Urban Sprawl",
+                passage: `<div class="mb-2 text-center"><span class="inline-block px-3 py-1 rounded-full bg-yellow-400 text-black font-black text-xs md:text-sm tracking-wider uppercase shadow">🔑 TỪ KHÓA: MEGACITY</span></div>
+                <p class="mb-2">Urbanization is often discussed in reference to countries that are currently in the process of industrializing and urbanizing. <span class="text-amber-400 font-bold">(1) ______</span>, it is important to note that all industrialized nations have experienced urbanization at some point in their history. Moreover, urbanization is on the <span class="text-amber-400 font-bold">(2) ______</span> all over the globe.</p>
+                <p>One effect of this huge increase in people living in urban areas is the rise of the megacity, <span class="text-amber-400 font-bold">(3) ______</span> is a city that has more than 10 million inhabitants. There are now cities with even more than that. Tokyo, Japan, for example, has nearly 40 million residents. <span class="text-amber-400 font-bold">(4) ______</span> effect of urbanization is urban sprawl. Urban expansion is when the population of a city becomes dispersed over an increasingly large geographical area. This movement from higher density urban cores to lower density suburbs means that as cities expand, they often begin to take up significant tracts of land formerly used for agriculture.</p>`,
+                questions: [
+                    { q: "Question 1: Choose the correct word for blank (1).", opts: ["Therefore", "However", "In addition", "Instead"], ans: 1 },
+                    { q: "Question 2: Choose the correct word for blank (2).", opts: ["rise", "advance", "boost", "fall"], ans: 0 },
+                    { q: "Question 3: Choose the correct word for blank (3).", opts: ["when", "that", "where", "which"], ans: 3 },
+                    { q: "Question 4: Choose the correct word for blank (4).", opts: ["Other", "The other", "Another", "Others"], ans: 2 }
+                ]
+            },
+            {
+                title: "Cloze Test • Đề 4: Rush Hour",
+                passage: `<div class="mb-2 text-center"><span class="inline-block px-3 py-1 rounded-full bg-yellow-400 text-black font-black text-xs md:text-sm tracking-wider uppercase shadow">🔑 TỪ KHÓA: RUSH HOUR</span></div>
+                <div class="font-bold text-amber-300 mb-2 uppercase text-center">RUSH HOUR</div>
+                <p>Rush hour is the time when many people go to and come back from work, particularly in big cities where this phenomenon occurs every morning and evening. During these peak hours, the roads and buses are incredibly busy due to the high volume of vehicles. <span class="text-amber-400 font-bold">(1) ______</span> people choose to live in cities due to the abundance of job opportunities and educational institutions, a trend known as urbanisation. This results <span class="text-amber-400 font-bold">(2) ______</span> an increasing number of people moving to urban areas, leading to overcrowding in certain places. During rush hours, the congestion caused by the numerous cars and buses can make the journey to work or school lengthy and stressful for many. <span class="text-amber-400 font-bold">(3) ______</span>, the poor air quality resulting from vehicle emissions can negatively impact people's health. To <span class="text-amber-400 font-bold">(4) ______</span> these issues, city planners strive to improve living conditions by constructing more roads and enhancing public transportation systems. They also create bike lanes and pedestrian-friendly sidewalks, which allow people to safely walk or cycle. These efforts contribute to making cities more livable and enjoyable.</p>`,
+                questions: [
+                    { q: "Question 1: Choose the correct word for blank (1).", opts: ["Much", "Every", "Many", "A lots of"], ans: 2 },
+                    { q: "Question 2: Choose the correct word for blank (2).", opts: ["for", "on", "with", "in"], ans: 3 },
+                    { q: "Question 3: Choose the correct word for blank (3).", opts: ["Furthermore", "However", "Therefore", "In addition to"], ans: 0 },
+                    { q: "Question 4: Choose the correct word for blank (4).", opts: ["deal", "address", "overcome", "destroy"], ans: 1 }
+                ]
+            },
+            {
+                title: "Cloze Test • Đề 7: How can we make our daily lives more eco-friendly?",
+                passage: `<div class="mb-2 text-center"><span class="inline-block px-3 py-1 rounded-full bg-yellow-400 text-black font-black text-xs md:text-sm tracking-wider uppercase shadow">🔑 TỪ KHÓA: ECO-FRIENDLY</span></div>
+                <div class="font-bold text-amber-300 mb-2 text-center">How can we make our daily lives more eco-friendly?</div>
+                <p class="mb-2">Green living is becoming a global priority. Many people are starting to think about the way their lifestyle affects the planet. For example, they are <span class="text-amber-400 font-bold">(1) ______</span> their use of plastic, saving energy at home, and choosing public transport instead of driving everywhere. One important step is to recycle waste, which not only cuts pollution but also saves valuable resources. People are also becoming more <span class="text-amber-400 font-bold">(2) ______</span> about what they buy, asking questions like: “Was this product made in a sustainable way?” or “Can I reuse this instead of throwing it away?” Governments, <span class="text-amber-400 font-bold">(3) ______</span> support eco-friendly policies, play a key role by encouraging renewable energy, banning harmful chemicals, and educating citizens.</p>
+                <p>At the same time, individuals can make small but powerful choices. Some families plant trees in their gardens, while others join community projects that focus on clean water or urban farming. It is also helpful to eat more local food <span class="text-amber-400 font-bold">(4) ______</span> it supports farmers nearby and reduces the pollution caused by long-distance transport. Another effective action is to save electricity by turning off devices when they are not in use.</p>`,
+                questions: [
+                    { q: "Question 1: Choose the correct word for blank (1).", opts: ["cutting", "increasing", "reducing", "conserving"], ans: 2 },
+                    { q: "Question 2: Choose the correct word for blank (2).", opts: ["conscious", "consciousness", "consciously", "conscientious"], ans: 0 },
+                    { q: "Question 3: Choose the correct word for blank (3).", opts: ["who", "which", "where", "whose"], ans: 1 },
+                    { q: "Question 4: Choose the correct word for blank (4).", opts: ["but", "although", "so", "because"], ans: 3 }
+                ]
+            },
+            {
+                title: "Cloze Test • Đề 8: Summer Gardening & Green Living",
+                passage: `<div class="mb-2 text-center"><span class="inline-block px-3 py-1 rounded-full bg-yellow-400 text-black font-black text-xs md:text-sm tracking-wider uppercase shadow">🔑 TỪ KHÓA: SUMMER</span></div>
+                <p class="mb-2">Summer is the most difficult time of the year on plants and gardeners alike, which makes it crucial to adopt green living practices to mitigate the harsh effects. <span class="text-amber-400 font-bold">(1) ________</span> hot weather and less rain can make plants weak, so they use more water and need to be cared for more often. Implementing sustainable gardening techniques, such as using drought-resistant plants and mulching, can significantly <span class="text-amber-400 font-bold">(2) ________</span> water usage. These methods help retain soil moisture and protect plant roots from extreme heat. <span class="text-amber-400 font-bold">(3) ________</span>, installing drip irrigation systems ensures that water is delivered directly to the plant roots, minimizing evaporation and runoff.</p>
+                <p class="mb-2">Collecting rainwater is <span class="text-amber-400 font-bold">(4) ________</span> effective practice, providing a free and eco-friendly water source for gardens during dry spells. This not only conserves water but also reduces the demand on municipal water supplies.</p>
+                <p>Composting kitchen scraps and yard waste enriches the soil naturally, which reduces the need for chemical fertilizers.</p>`,
+                questions: [
+                    { q: "Question 1: Choose the correct word for blank (1).", opts: ["Heavily", "Extremely", "Slightly", "Strongly"], ans: 1 },
+                    { q: "Question 2: Choose the correct word for blank (2).", opts: ["reduce", "refill", "recycle", "reuse"], ans: 0 },
+                    { q: "Question 3: Choose the correct word for blank (3).", opts: ["By contrast", "As a result", "In addition", "In fact"], ans: 2 },
+                    { q: "Question 4: Choose the correct word for blank (4).", opts: ["other", "another", "some", "many"], ans: 1 }
+                ]
+            }
+        ];
+
+        // =================== PHẦN II: READING COMPREHENSION (6 ĐỀ - 30 CÂU) ===================
+        const readingPassages = [
+            {
+                title: "Reading Comprehension • Đề 1: Job Interviews",
+                passage: `<div class="mb-2 text-center"><span class="inline-block px-3 py-1 rounded-full bg-yellow-400 text-black font-black text-xs md:text-sm tracking-wider uppercase shadow">🔑 TỪ KHÓA: INTERVIEW</span></div>
+                <p class="mb-2">Job interviews can be challenging, but with the right preparation, you can significantly increase your chances of success. One of the most crucial steps is to <strong>research the company</strong> thoroughly. Understanding their mission, values, and recent achievements will help you <strong><em>tailor</em></strong> your answers to align with their goals. This effort shows the interviewers that you are genuinely interested in the position and that you've taken the time to learn about them.</p>
+                <p class="mb-2"><strong>Practicing common interview questions</strong> is another essential tip. Questions like "Tell me about yourself" or "What are your strengths and weaknesses?" are often asked, and having well-prepared responses will make you feel more confident. It’s also wise to prepare a few questions to ask <strong><em>them</em></strong> about the role or the company.</p>
+                <p><strong>Dressing appropriately and arriving early</strong> are simple yet effective ways to make a good impression. During the interview, maintain a positive and confident attitude, even if you feel nervous.</p>`,
+                questions: [
+                    { q: "Question 1: What is the main idea of the passage?", opts: ["The importance of dressing appropriately", "The benefits of researching the company before an interview", "Tips for increasing your chances of success in a job interview", "The challenges of answering common interview questions"], ans: 2 },
+                    { q: "Question 2: The word 'tailor' in paragraph 1 is CLOSEST in meaning to _______.", opts: ["create", "adjust", "disregard", "follow"], ans: 1 },
+                    { q: "Question 3: The word 'them' in paragraph 2 refers to _______.", opts: ["interviewers", "interviewees", "responses", "questions"], ans: 0 },
+                    { q: "Question 4: According to the passage, why is it important to practice common interview questions?", opts: ["To make a good first impression", "To feel more confident during the interview", "To avoid any difficult questions", "To show off your skills"], ans: 1 },
+                    { q: "Question 5: Which of the following can best paraphrase paragraph 3?", opts: ["Arriving late is acceptable if you dress professionally and stay calm during the interview.", "Interviewers only care about your qualifications, not how you present yourself.", "Dressing properly and being on time are the best ways of making a good impression during the interview.", "Making a good impression involves dressing properly, being on time, and showing confidence during the interview."], ans: 3 }
+                ]
+            },
+            {
+                title: "Reading Comprehension • Đề 2: Working Part-time as a Student",
+                passage: `<div class="mb-2 text-center"><span class="inline-block px-3 py-1 rounded-full bg-yellow-400 text-black font-black text-xs md:text-sm tracking-wider uppercase shadow">🔑 TỪ KHÓA: PART-TIME</span></div>
+                <p class="mb-2">Working part-time as a student comes with a multitude of benefits that extend far beyond the immediate financial gain. One of the most significant advantages is the boost in confidence that comes from taking on new tasks and responsibilities. Engaging in part-time work pushes you out of your comfort zone, helping you develop qualities like punctuality, professionalism, and problem-solving skills. These experiences are invaluable as <strong><em>they</em></strong> prepare you for future challenges in your career. Moreover, for students who may be shy or introverted, working in customer-facing roles, such as in hospitality or retail, can be a great way to improve social skills and build a network of connections.</p>
+                <p class="mb-2">Financial independence is another major advantage of holding a part-time job as a student. Earning your own money not only helps you cover day-to-day expenses but also teaches you essential money management skills. Learning to budget, save, and spend wisely are lessons that will benefit you long after your student years.</p>
+                <p>Working part-time as a student is not just about earning money; it’s about shaping a well-rounded individual ready to tackle the challenges of the professional world.</p>`,
+                questions: [
+                    { q: "Question 1: What is the main idea of the passage?", opts: ["The financial gains from part-time jobs for students", "The benefits of part-time employment for students", "The importance of building a strong academic record", "The challenges students face when balancing work and study"], ans: 1 },
+                    { q: "Question 2: The word 'familiarity' in paragraph 2 most likely means _______.", opts: ["expertise", "exposure", "knowledge", "discomfort"], ans: 2 },
+                    { q: "Question 3: The word 'they' in paragraph 1 refers to _______.", opts: ["experiences", "connections", "roles", "benefits"], ans: 0 },
+                    { q: "Question 4: Which of the following is NOT a benefit of part-time work mentioned in the passage?", opts: ["Providing financial independence", "Enhancing social skills for introverted students", "Offering real-world experience", "Guaranteeing academic success"], ans: 3 },
+                    { q: "Question 5: Why might part-time work be particularly beneficial for students who are unsure about their academic or career path?", opts: ["It allows them to explore different industries and roles.", "It offers a steady income while they decide on their future.", "It helps them improve their grades by applying learned concepts.", "It forces them to make quick decisions about their future."], ans: 0 }
+                ]
+            },
+            {
+                title: "Reading Comprehension • Đề 3: Professional Sleepers",
+                passage: `<div class="mb-2 text-center"><span class="inline-block px-3 py-1 rounded-full bg-yellow-400 text-black font-black text-xs md:text-sm tracking-wider uppercase shadow">🔑 TỪ KHÓA: SLEEPER</span></div>
+                <p class="mb-2">One of the weirdest jobs in the world is a "professional sleeper." A professional sleeper is someone who gets paid to sleep. This job might sound like a dream come true, but it has a serious purpose. Scientists and researchers hire people to sleep so they can study their sleep patterns. They want to learn more about sleep disorders, how different environments affect sleep, and how to help people sleep better.</p>
+                <p class="mb-2">In some cases, professional sleepers also test out beds and mattresses for companies. They sleep on different mattresses and then tell the company which ones are the most comfortable. It is important for <strong><em>them</em></strong> to be honest and pay attention to how they feel when they wake up. Some may even evaluate pillows, blankets, or sleep-related technology like noise machines or sleep-tracking apps.</p>
+                <p>This job can be strange because sleeping is something most people do for free. However, it is a <strong><em>demanding</em></strong> job because the information collected from these studies helps scientists understand sleep better and improve products that many people use every night. So, while it may seem odd, being a professional sleeper is actually quite useful!</p>`,
+                questions: [
+                    { q: "Question 1: What is the best title of the passage?", opts: ["Sleeping disorders – ways to solve", "A bizarre work – professional sleepers", "Sleepers and ways they make money", "People who sleep for financial reasons."], ans: 1 },
+                    { q: "Question 2: According to the passage, a professional sleeper is someone who _______.", opts: ["receives money for sleeping", "gets paid to relax", "receives money for relaxing", "gets paid to lay down"], ans: 0 },
+                    { q: "Question 3: The word 'them' in the third paragraph refers to _______.", opts: ["mattresses", "companies", "sleepers", "beds"], ans: 2 },
+                    { q: "Question 4: The phrase 'demanding' in the final paragraph is CLOSEST in meaning to _______.", opts: ["rewarding", "challenging", "repeating", "overtiming"], ans: 1 },
+                    { q: "Question 5: According to the passage, which of these statements is NOT true about the professional sleeper career?", opts: ["It helps researchers study some diseases.", "It supports companies to enhance their products.", "It can help people earn money for their life.", "It is nonsense and has no specific aims."], ans: 3 }
+                ]
+            },
+            {
+                title: "Reading Comprehension • Đề 4: Greenpeace",
+                passage: `<div class="mb-2 text-center"><span class="inline-block px-3 py-1 rounded-full bg-yellow-400 text-black font-black text-xs md:text-sm tracking-wider uppercase shadow">🔑 TỪ KHÓA: GREENPEACE</span></div>
+                <p class="mb-2">Greenpeace is an international, non-profit organization with offices in more than forty countries throughout Asia, Europe, North and South America, and the Pacific. Its headquarters is in Amsterdam, the Netherlands. Greenpeace is committed to making the public aware of environmental abuses. It seeks change through creative, non-violent confrontations between activists and those responsible for harming the environment.</p>
+                <p class="mb-2">The third area of concern is genetically engineered food ingredients, which cause irreversible biological pollution and many health risks. In 2002, Greenpeace published the True Food Guide to help consumers select food by rating companies based on <strong><em>their</em></strong> use of these ingredients.</p>
+                <p class="mb-2">A fourth item on the Greenpeace agenda is the protection of marine life. Of particular concern are commercial fishing practices that do not protect endangered species. Greenpeace is also <strong><em>engaged in</em></strong> educating the world community about the effects of global warming.</p>
+                <p>Finally, Greenpeace supports protecting the world’s remaining ancient forests.</p>`,
+                questions: [
+                    { q: "Question 1: The passage primarily discusses ______.", opts: ["the organizational structure of Greenpeace", "the global presence and activities of Greenpeace", "the history of Greenpeace's foundation", "the future goals of Greenpeace"], ans: 1 },
+                    { q: "Question 2: The word 'their' in the 3rd paragraph refers to ______.", opts: ["ingredients", "risks", "companies", "consumers"], ans: 2 },
+                    { q: "Question 3: According to the passage, which of the following is NOT one of the six major areas of Greenpeace's work?", opts: ["Addressing radiation", "Eliminating toxic chemicals", "Protecting endangered species", "Reducing deforestation"], ans: 3 },
+                    { q: "Question 4: The phrase 'engaged in' in the 4th paragraph is CLOSEST in meaning to ______.", opts: ["involved in", "focused on", "indifferent to", "opposed to"], ans: 0 },
+                    { q: "Question 5: Based on the text, Greenpeace's approach to achieving change can be best described as ______.", opts: ["confrontational and violent", "educational and peaceful", "legislative and forceful", "innovative and solitary"], ans: 1 }
+                ]
+            },
+            {
+                title: "Reading Comprehension • Đề 5: Green Living",
+                passage: `<div class="mb-2 text-center"><span class="inline-block px-3 py-1 rounded-full bg-yellow-400 text-black font-black text-xs md:text-sm tracking-wider uppercase shadow">🔑 TỪ KHÓA: GREEN LIVING</span></div>
+                <p class="mb-2">Green living refers to a lifestyle that promotes sustainability and environmental consciousness. This way of life encourages individuals to make choices that reduce their carbon footprint and conserve natural resources. Practices such as recycling, using renewable energy sources, and reducing waste are fundamental aspects of green living.</p>
+                <p class="mb-2">Another important aspect of green living is sustainable consumption. This involves choosing products that are environmentally friendly and responsibly sourced. Moreover, opting for products made from recycled materials helps <strong><em>conserve</em></strong> resources and reduce waste.</p>
+                <p class="mb-2">Green living also emphasizes the importance of conserving water and energy. <u>Simple actions such as turning off lights when not in use, fixing leaks, and using energy-efficient appliances can significantly reduce energy and water consumption.</u></p>
+                <p>Education and awareness play a crucial role in promoting green living. By educating individuals about the benefits of sustainable practices and how to implement <strong><em>them</em></strong>, communities can foster a culture of environmental responsibility.</p>`,
+                questions: [
+                    { q: "Question 1: Which of the following is NOT mentioned as a practice of green living?", opts: ["Recycling", "Reducing waste", "Driving more", "Using renewable energy"], ans: 2 },
+                    { q: "Question 2: The word 'renewable' in paragraph 2 is OPPOSITE in meaning to _______.", opts: ["infinite", "exhaustible", "naturally replenished", "unlimited"], ans: 1 },
+                    { q: "Question 3: The word 'them' in paragraph 5 refers to ______.", opts: ["sustainable practices", "non-renewable resources", "renewable energy sources", "greenhouse gas emissions"], ans: 0 },
+                    { q: "Question 4: The word 'conserve' in paragraph 3 could be best replaced by ______.", opts: ["waste", "save", "deplete", "increase"], ans: 1 },
+                    { q: "Question 5: Which of the following best paraphrases the underlined sentence in paragraph 4?", opts: ["Conserving water and energy is not important.", "Turning off lights has no impact on energy consumption.", "Simple actions can lead to significant reductions in consumption.", "Fixing leaks is the only way to conserve water."], ans: 2 }
+                ]
+            },
+            {
+                title: "Reading Comprehension • Đề 6: Urbanization in Vietnam",
+                passage: `<div class="mb-2 text-center"><span class="inline-block px-3 py-1 rounded-full bg-yellow-400 text-black font-black text-xs md:text-sm tracking-wider uppercase shadow">🔑 TỪ KHÓA: URBANIZATION VN</span></div>
+                <p class="mb-2">Urbanization in Vietnam has been rapidly accelerating over the past few decades, driven by economic growth and industrialization. Cities like Ho Chi Minh City and Hanoi have seen significant population increases as people migrate from rural areas in search of better job opportunities and improved living standards. This mass movement has transformed these cities into bustling economic hubs, contributing to the country's overall development.</p>
+                <p>Despite these challenges, urbanization in Vietnam also presents significant opportunities. The concentration of people in urban areas can lead to economic efficiencies, innovation, and improved access to services and amenities. The government has been focusing on developing smart cities and promoting sustainable urban growth. By leveraging the benefits of urbanization and addressing <strong><em>its</em></strong> challenges, Vietnam can achieve a balanced and sustainable urban future.</p>`,
+                questions: [
+                    { q: "Question 1: Which can be the main idea for the passage?", opts: ["The Positive Effects of Urbanization in Vietnam", "The Growth of Ho Chi Minh City and Hanoi", "The History of Urbanization in Vietnam", "The Challenges and Opportunities of Urbanization in Vietnam"], ans: 3 },
+                    { q: "Question 2: The word 'overburdened' in paragraph 2 mostly means ______.", opts: ["overwhelmed", "underutilized", "ignored", "improved"], ans: 0 },
+                    { q: "Question 3: The word 'its' in paragraph 3 refers to ______.", opts: ["urban area’s", "urbanization’s", "government’s", "transportation networks’"], ans: 1 },
+                    { q: "Question 4: Which of the following is NOT true according to the passage?", opts: ["Urbanization in Vietnam has transformed cities into economic hubs.", "Traffic congestion is a common issue in major cities in Vietnam.", "Urbanization has only negative effects on the environment.", "The government is focusing on developing smart cities."], ans: 2 },
+                    { q: "Question 5: What is one major challenge of urbanization in Vietnam mentioned in the passage?", opts: ["Lack of economic growth", "Insufficient public services", "Decrease in rural population", "Overdevelopment of green spaces"], ans: 1 }
+                ]
+            }
+        ];
+
+        // =================== PHẦN III: ANNOUNCEMENT / LEAFLET (11 ĐỀ - 33 CÂU) ===================
+        const announcementPassages = [
+            {
+                title: "Announcement • Đề 1: Honoring Dr. Dang Thuy Tram",
+                passage: `<div class="mb-2 text-center"><span class="inline-block px-3 py-1 rounded-full bg-yellow-400 text-black font-black text-xs md:text-sm tracking-wider uppercase shadow">🔑 TỪ KHÓA: TRÂM</span></div>
+                <div class="font-bold text-amber-300 mb-2 uppercase text-center">NEW EXHIBITION: HONORING DR. DANG THUY TRAM</div>
+                <p>An inspiring new exhibition has opened today, honouring Dr. Dang Thuy Tram, a <span class="text-amber-400 font-bold">(1) ______</span> figure from Vietnam's history. The exhibition looks into the amazing life of this national hero, who was killed in the Vietnam War at just 27 years old. The exhibition lets visitors explore her moving personal stories directly from <span class="text-amber-400 font-bold">(2) ______</span>. They vividly describe her strong desire to do her duty as a young doctor. While the war was happening around her, Dr. Tram was tirelessly working, devoting herself to caring for wounded soldiers. Her entries reveal immense courage and deep love for her country. This exhibition highlights why she is remembered as <span class="text-amber-400 font-bold">(3) ______</span> national hero for her profound sacrifice and unwavering spirit. We invite you to visit and experience her inspiring legacy.</p>`,
+                questions: [
+                    { q: "Question 1: Blank (1)", opts: ["renown", "renowned", "renowning", "renowningly"], ans: 1 },
+                    { q: "Question 2: Blank (2)", opts: ["her famous wartime diaries", "famous her wartime diaries", "her famous diaries wartime", "her wartime famous diaries"], ans: 0 },
+                    { q: "Question 3: Blank (3)", opts: ["a", "the", "an", "no article"], ans: 0 }
+                ]
+            },
+            {
+                title: "Announcement • Đề 2: Explore the Legacy of Marie Curie",
+                passage: `<div class="mb-2 text-center"><span class="inline-block px-3 py-1 rounded-full bg-yellow-400 text-black font-black text-xs md:text-sm tracking-wider uppercase shadow">🔑 TỪ KHÓA: CURIE</span></div>
+                <div class="font-bold text-amber-300 mb-2 uppercase text-center">EXPLORE THE LEGACY OF MARIE CURIE: A PIONEER UNVEILED!</div>
+                <p>To celebrate the amazing life and work of Marie Curie, a truly famous scientist, a <span class="text-amber-400 font-bold">(1) ______</span> is now open. She discovered two new elements and <span class="text-amber-400 font-bold">(2) ______</span> important research on radioactivity. Curie often worked with basic but new tools for her time, pushing scientific limits. She held the records for being the first woman to win a Nobel Prize and the only person to win in <span class="text-amber-400 font-bold">(3) ______</span> scientific field. Her hard work contributed to big changes in medicine and physics during her lifetime.</p>`,
+                questions: [
+                    { q: "Question 1: Blank (1)", opts: ["new captivating exhibition", "captivating new exhibition", "new exhibition captivating", "captivating exhibition new"], ans: 1 },
+                    { q: "Question 2: Blank (2)", opts: ["took over", "carried out", "put off", "broke into"], ans: 1 },
+                    { q: "Question 3: Blank (3)", opts: ["another", "other", "others", "the others"], ans: 0 }
+                ]
+            },
+            {
+                title: "Announcement • Đề 3: Quang Trung - Nguyen Hue",
+                passage: `<div class="mb-2 text-center"><span class="inline-block px-3 py-1 rounded-full bg-yellow-400 text-black font-black text-xs md:text-sm tracking-wider uppercase shadow">🔑 TỪ KHÓA: QUANG TRUNG</span></div>
+                <div class="font-bold text-amber-300 mb-2 uppercase text-center">EXHIBITION: THE GREAT HERO QUANG TRUNG - NGUYEN HUE</div>
+                <p>Come visit our exciting new exhibition about Quang Trung - Nguyen Hue, <span class="text-amber-400 font-bold">(1) ______</span> who is known for his bravery and determination. The event is <span class="text-amber-400 font-bold">(2) ______</span> to students, teachers, and history lovers of all ages. The displays are based <span class="text-amber-400 font-bold">(3) ______</span> historical documents, battle maps, and stories that bring his legacy to life.</p>`,
+                questions: [
+                    { q: "Question 1: Blank (1)", opts: ["a national hero military", "a hero national military", "national military a hero", "a national military hero"], ans: 3 },
+                    { q: "Question 2: Blank (2)", opts: ["accessible", "accessibly", "access", "accessory"], ans: 0 },
+                    { q: "Question 3: Blank (3)", opts: ["at", "in", "on", "to"], ans: 2 }
+                ]
+            },
+            {
+                title: "Announcement • Đề 5: Walt Disney's Cartoons",
+                passage: `<div class="mb-2 text-center"><span class="inline-block px-3 py-1 rounded-full bg-yellow-400 text-black font-black text-xs md:text-sm tracking-wider uppercase shadow">🔑 TỪ KHÓA: DISNEY</span></div>
+                <div class="font-bold text-amber-300 mb-2 uppercase text-center">📺 DISCOVER THE MAGIC OF WALT DISNEY’S CARTOONS! 🎬</div>
+                <p>This exhibition is now open for all who love creativity and imagination. We are excited to introduce you to some of the most amazing and wonderful cartoons ever made by Walt Disney. These classic animations have become a source of <span class="text-amber-400 font-bold">(1) ______</span> for generations. Characters like Mickey Mouse and Donald Duck are among the most beloved in <span class="text-amber-400 font-bold">(2) ______</span> world, and they continue to touch the hearts of viewers of all ages. Moreover, the cartoons often carry meaningful lessons that children can relate to, and their success depends on both storytelling and visual creativity. Some cartoons focus on friendship, while <span class="text-amber-400 font-bold">(3) ______</span> highlight courage and kindness.</p>`,
+                questions: [
+                    { q: "Question 1: Blank (1)", opts: ["inspiration", "inspire", "inspirational", "inspired"], ans: 0 },
+                    { q: "Question 2: Blank (2)", opts: ["a", "the", "an", "no article"], ans: 1 },
+                    { q: "Question 3: Blank (3)", opts: ["another", "other", "others", "the others"], ans: 2 }
+                ]
+            },
+            {
+                title: "Announcement • Đề 6: International Music Festival in HCMC",
+                passage: `<div class="mb-2 text-center"><span class="inline-block px-3 py-1 rounded-full bg-yellow-400 text-black font-black text-xs md:text-sm tracking-wider uppercase shadow">🔑 TỪ KHÓA: MUSIC</span></div>
+                <div class="font-bold text-amber-300 mb-2 uppercase text-center">ANNOUNCEMENT: INTERNATIONAL MUSIC FESTIVAL IN HO CHI MINH CITY</div>
+                <p>Don’t miss the upcoming International Music Festival in Ho Chi Minh City - a <span class="text-amber-400 font-bold">(1) ______</span> of cultural diversity through music! Musicians from more than 20 countries will perform traditional and modern songs that show each country’s culture. This festival has <span class="text-amber-400 font-bold">(2) ______</span> popularity over the years due to its positive impact on promoting cross-cultural understanding. In many respects, it helps young people learn more about other traditions and values. Join us and enjoy a/an <span class="text-amber-400 font-bold">(3) ______</span> with others who share your passion for music and culture!</p>`,
+                questions: [
+                    { q: "Question 1: Blank (1)", opts: ["celebrate", "celebration", "celebrated", "celebrity"], ans: 1 },
+                    { q: "Question 2: Blank (2)", opts: ["gained", "passed", "faded", "dropped"], ans: 0 },
+                    { q: "Question 3: Blank (3)", opts: ["music unforgettable experience", "music experience unforgettable", "unforgettable experience music", "unforgettable music experience"], ans: 3 }
+                ]
+            },
+            {
+                title: "Announcement • Đề 10: The Hoi An Lantern Festival",
+                passage: `<div class="mb-2 text-center"><span class="inline-block px-3 py-1 rounded-full bg-yellow-400 text-black font-black text-xs md:text-sm tracking-wider uppercase shadow">🔑 TỪ KHÓA: HỘI AN</span></div>
+                <div class="font-bold text-amber-300 mb-2 uppercase text-center">🎉 ANNOUNCEMENT: THE HOI AN LANTERN FESTIVAL 🎉</div>
+                <p>The Hoi An Lantern Festival is a <span class="text-amber-400 font-bold">(1) ______</span> that takes place monthly on the 14th day of the lunar calendar. This festival celebrates impressive full moon and the ancient beauty of Hoi An, a UNESCO World Heritage site. Visitors can enjoy performances, traditional music, and local <span class="text-amber-400 font-bold">(2) ______</span> like Cao Lau or Mi Quang. That is why the number of participants grows each year. The more people join, <span class="text-amber-400 font-bold">(3) ______</span> joyful and vibrant the festival becomes.</p>`,
+                questions: [
+                    { q: "Question 1: Blank (1)", opts: ["charming night celebration", "night charming celebration", "celebration charming night", "charming celebration night"], ans: 0 },
+                    { q: "Question 2: Blank (2)", opts: ["custom", "cuisine", "belief", "folklore"], ans: 1 },
+                    { q: "Question 3: Blank (3)", opts: ["the most", "more", "the more", "most"], ans: 2 }
+                ]
+            },
+            {
+                title: "Announcement • Đề 11: Green Movement Competition",
+                passage: `<div class="mb-2 text-center"><span class="inline-block px-3 py-1 rounded-full bg-yellow-400 text-black font-black text-xs md:text-sm tracking-wider uppercase shadow">🔑 TỪ KHÓA: GREEN</span></div>
+                <div class="font-bold text-amber-300 mb-2 uppercase text-center">ANNOUNCEMENT: GREEN MOVEMENT COMPETITION</div>
+                <p>Attention all high school students in Lam Dong province! Join our exciting Green Movement Competition to raise awareness of environmental protection and reduce the carbon footprint in your community. This eco-friendly event is <span class="text-amber-400 font-bold">(1) ______</span> of creative activities that promote efficient use of resources and solutions to help waste decompose naturally. Participants will compete to become the best <span class="text-amber-400 font-bold">(2) ______</span>, and our panel of judges will select winners based on originality, impact, and practicality. Furthermore, this is a great opportunity to inspire others and learn from <span class="text-amber-400 font-bold">(3) ______</span> most competitive green ideas.</p>`,
+                questions: [
+                    { q: "Question 1: Blank (1)", opts: ["fond", "keen", "lack", "full"], ans: 3 },
+                    { q: "Question 2: Blank (2)", opts: ["competition", "competitive", "competitor", "compete"], ans: 2 },
+                    { q: "Question 3: Blank (3)", opts: ["a", "the", "an", "no article"], ans: 1 }
+                ]
+            },
+            {
+                title: "Announcement • Đề 16: New Urban Development Plans",
+                passage: `<div class="mb-2 text-center"><span class="inline-block px-3 py-1 rounded-full bg-yellow-400 text-black font-black text-xs md:text-sm tracking-wider uppercase shadow">🔑 TỪ KHÓA: PLANS</span></div>
+                <div class="font-bold text-amber-300 mb-2 uppercase text-center">PUBLIC MEETING: NEW URBAN DEVELOPMENT PLANS</div>
+                <p>Urbanization is changing our city quickly. To help residents understand the process, we invite you to a public meeting about <span class="text-amber-400 font-bold">(1) ______</span>. The number of high-rise buildings is growing, <span class="text-amber-400 font-bold">(2) ______</span> affects traffic during rush hour and daily life. In addition, we build more <span class="text-amber-400 font-bold">(3) ______</span> housing so that low-income people can live in safe, clean, and comfortable homes.</p>`,
+                questions: [
+                    { q: "Question 1: Blank (1)", opts: ["new development plans", "new plans development", "development new plans", "plans new development"], ans: 0 },
+                    { q: "Question 2: Blank (2)", opts: ["whom", "that", "who", "which"], ans: 3 },
+                    { q: "Question 3: Blank (3)", opts: ["affordable", "renewable", "sustainable", "desirable"], ans: 0 }
+                ]
+            },
+            {
+                title: "Announcement • Đề 17: Grand Opening - Urban Green Park",
+                passage: `<div class="mb-2 text-center"><span class="inline-block px-3 py-1 rounded-full bg-yellow-400 text-black font-black text-xs md:text-sm tracking-wider uppercase shadow">🔑 TỪ KHÓA: PARK</span></div>
+                <div class="font-bold text-amber-300 mb-2 uppercase text-center">GRAND OPENING: URBAN GREEN PARK!</div>
+                <p>The new Urban Green Park is opening this Saturday! It is good news for every city <span class="text-amber-400 font-bold">(1) ______</span>! This is the most beautiful and eco-friendly park in the city, offering a reliable place for fun, exercise, and <span class="text-amber-400 font-bold">(2) ______</span>. You can enjoy fresh air, walking paths, and play areas for children. <span class="text-amber-400 font-bold">(3) ______</span> the busy city life, the park gives you peace and quiet, yet it's easy to reach by bus or bike.</p>`,
+                questions: [
+                    { q: "Question 1: Blank (1)", opts: ["council", "dweller", "skyline", "mayor"], ans: 1 },
+                    { q: "Question 2: Blank (2)", opts: ["relaxation", "relax", "relaxed", "relaxant"], ans: 0 },
+                    { q: "Question 3: Blank (3)", opts: ["Despite", "Because of", "Because", "Although"], ans: 0 }
+                ]
+            },
+            {
+                title: "Announcement • Đề 21: Career Orientation Day",
+                passage: `<div class="mb-2 text-center"><span class="inline-block px-3 py-1 rounded-full bg-yellow-400 text-black font-black text-xs md:text-sm tracking-wider uppercase shadow">🔑 TỪ KHÓA: CAREER</span></div>
+                <div class="font-bold text-amber-300 mb-2 uppercase text-center">📢 ANNOUNCEMENT: CAREER ORIENTATION DAY</div>
+                <p>Career Orientation Day will be held on Saturday at 8:00 a.m. in the school hall. Students will meet guest speakers from various <span class="text-amber-400 font-bold">(1) ______</span> such as medicine, engineering... They will share how they build working relationships with colleagues and <span class="text-amber-400 font-bold">(2) ______</span> business trips. <span class="text-amber-400 font-bold">(3) ______</span> you join, the more clearly you will understand job responsibilities and regulations in the workplace.</p>`,
+                questions: [
+                    { q: "Question 1: Blank (1)", opts: ["grounds", "zones", "fields", "branches"], ans: 2 },
+                    { q: "Question 2: Blank (2)", opts: ["go on", "give up", "put on", "take off"], ans: 0 },
+                    { q: "Question 3: Blank (3)", opts: ["The most actively", "The more actively", "Most actively", "The more active"], ans: 1 }
+                ]
+            },
+            {
+                title: "Announcement • Đề 22: Part-time Job at Highlands Café",
+                passage: `<div class="mb-2 text-center"><span class="inline-block px-3 py-1 rounded-full bg-yellow-400 text-black font-black text-xs md:text-sm tracking-wider uppercase shadow">🔑 TỪ KHÓA: HIGHLANDS</span></div>
+                <div class="font-bold text-amber-300 mb-2 uppercase text-center">📢 PART-TIME JOB FOR TEENAGERS AT HIGHLANDS CAFÉ!</div>
+                <p>Are you a student looking for a rewarding part-time job? We have employed many teenagers <span class="text-amber-400 font-bold">(1) ______</span> want to achieve performance goals and receive monthly bonuses and tips. This is a great chance to <span class="text-amber-400 font-bold">(2) ______</span> relevant work experience and build skills for your future. Many students <span class="text-amber-400 font-bold">(3) ______</span> for this job recently, which has helped them become more confident and independent.</p>`,
+                questions: [
+                    { q: "Question 1: Blank (1)", opts: ["whom", "which", "who", "whose"], ans: 2 },
+                    { q: "Question 2: Blank (2)", opts: ["gain", "decline", "restrict", "donate"], ans: 0 },
+                    { q: "Question 3: Blank (3)", opts: ["were applying", "have applied", "applied", "apply"], ans: 1 }
+                ]
+            },
+            {
+                title: "Announcement • Đề 23: Dalat Hasfarm Company Visit",
+                passage: `<div class="mb-2 text-center"><span class="inline-block px-3 py-1 rounded-full bg-yellow-400 text-black font-black text-xs md:text-sm tracking-wider uppercase shadow">🔑 TỪ KHÓA: DALAT</span></div>
+                <div class="font-bold text-amber-300 mb-2 uppercase text-center">📣 DALAT HASFARM COMPANY VISIT</div>
+                <p>Final-year students are invited to take part in a company visit to Dalat Hasfarm next Friday. Staff will introduce you to different departments, <span class="text-amber-400 font-bold">(1) ______</span> they will explain how the flowers are grown, sorted, and made ready for customers. You will also see how workers arrange <span class="text-amber-400 font-bold">(2) ______</span> to attract buyers. Furthermore, the company is trying to <span class="text-amber-400 font-bold">(3) ______</span> young people with interest and passion.</p>`,
+                questions: [
+                    { q: "Question 1: Blank (1)", opts: ["and", "but", "yet", "nor"], ans: 0 },
+                    { q: "Question 2: Blank (2)", opts: ["impressive displays window", "impressive window displays", "displays impressive window", "window impressive displays"], ans: 1 },
+                    { q: "Question 3: Blank (3)", opts: ["arrange", "recruit", "apply", "access"], ans: 1 }
+                ]
+            }
+        ];
+
+        // Chuẩn bị danh sách từng bài hoàn chỉnh cho cả 3 phần (giống hệt Phần 1)
+        function buildFullPassageList(passageList) {
+            const list = isShuffle ? shuffleArray(passageList) : passageList;
+            return list.map(p => ({
+                isFullPassage: true,
+                topic: p.title,
+                passage: p.passage,
+                questions: p.questions.map(qItem => {
+                    let opts = [...qItem.opts];
+                    let ans = qItem.ans;
+                    if (isShuffleOptions) {
+                        const mapped = opts.map((text, idx) => ({ text, isCorrect: idx === ans }));
+                        const shuffled = shuffleArray(mapped);
+                        opts = shuffled.map(item => item.text);
+                        ans = shuffled.findIndex(item => item.isCorrect);
+                    }
+                    return { q: qItem.q, opts, ans };
+                })
+            }));
+        }
+
+        let currentPart = 1; // 1 = Cloze, 2 = Reading, 3 = Announcement
+        let activeList = [];
+        let currentIndex = 0;
+        let correctCount = 0;
+        let incorrectCount = 0;
+        let totalQuestionsCount = 0;
+        let answeredInCurrentPassage = 0;
+        let isShuffle = false;
+        let isShuffleOptions = true;
+
+        function shuffleArray(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function toggleShuffle() {
+            isShuffle = !isShuffle;
+            const dEl = document.getElementById('shuffleText');
+            if (dEl) dEl.textContent = `Tráo đề: ${isShuffle ? 'Bật' : 'Tắt'}`;
+            initQuiz();
+        }
+
+        function toggleShuffleOptions() {
+            isShuffleOptions = !isShuffleOptions;
+            const optEl = document.getElementById('shuffleOptText');
+            if (optEl) optEl.textContent = `Tráo đáp án: ${isShuffleOptions ? 'Bật' : 'Tắt'}`;
+            initQuiz();
+        }
+
+        function changePart(partNum) {
+            currentPart = partNum;
+            document.querySelectorAll('.part-tab').forEach(tab => {
+                const p = parseInt(tab.getAttribute('data-part'), 10);
+                if (p === partNum) {
+                    tab.className = "part-tab px-3 py-2 rounded-xl border border-amber-500/40 transition flex items-center justify-center gap-2 bg-gradient-to-r from-amber-600 to-red-600 text-white font-bold shadow cursor-pointer";
+                } else {
+                    tab.className = "part-tab px-3 py-2 rounded-xl border border-amber-500/25 transition flex items-center justify-center gap-2 bg-amber-950/60 text-amber-200 hover:bg-amber-900/70 font-bold cursor-pointer";
+                }
+            });
+            initQuiz();
+        }
+
+        function initQuiz() {
+            const cCount = clozePassages.reduce((s, p) => s + p.questions.length, 0);
+            const rCount = readingPassages.reduce((s, p) => s + p.questions.length, 0);
+            const aCount = announcementPassages.reduce((s, p) => s + p.questions.length, 0);
+
+            document.getElementById('tab1Text').textContent = `I. Cloze Test (${cCount})`;
+            document.getElementById('tab2Text').textContent = `II. Reading (${rCount})`;
+            document.getElementById('tab3Text').textContent = `III. Notice/Ad (${aCount})`;
+
+            const source = currentPart === 1
+                ? clozePassages
+                : (currentPart === 2 ? readingPassages : announcementPassages);
+
+            activeList = buildFullPassageList(source);
+            totalQuestionsCount = activeList.reduce((s, item) => s + item.questions.length, 0);
+
+            currentIndex = 0;
+            correctCount = 0;
+            incorrectCount = 0;
+            answeredInCurrentPassage = 0;
+
+            const partNames = {
+                1: `Phần I: Cloze Test (${clozePassages.length} đề • ${cCount} câu)`,
+                2: `Phần II: Reading Comprehension (${readingPassages.length} đề • ${rCount} câu)`,
+                3: `Phần III: Announcement / Leaflet (${announcementPassages.length} đề • ${aCount} câu)`
+            };
+            document.getElementById('headerSub').textContent = partNames[currentPart];
+
+            document.getElementById('quizScreen').classList.remove('hidden');
+            document.getElementById('resultScreen').classList.add('hidden');
+            document.getElementById('resultScreen').classList.remove('flex');
+
+            updateHeader();
+            renderQuestion();
+        }
+
+        function updateHeader() {
+            const label = `Đề ${Math.min(currentIndex + 1, activeList.length)} / ${activeList.length}`;
+            document.getElementById('questionCounter').textContent = label;
+            document.getElementById('scoreCorrect').textContent = correctCount;
+            document.getElementById('scoreIncorrect').textContent = incorrectCount;
+            const pct = (currentIndex / Math.max(activeList.length, 1)) * 100;
+            document.getElementById('progressBar').style.width = `${pct}%`;
+        }
+
+        function renderQuestion() {
+            const currentQ = activeList[currentIndex];
+            if (!currentQ) return;
+
+            answeredInCurrentPassage = 0;
+
+            document.getElementById('topicTag').textContent = currentQ.topic.toUpperCase();
+            document.getElementById('contextBox').innerHTML = currentQ.passage;
+
+            const nextContainer = document.getElementById('nextBtnContainer');
+            nextContainer.classList.add('hidden');
+            nextContainer.classList.remove('flex');
+
+            const optionsContainer = document.getElementById('optionsContainer');
+            optionsContainer.innerHTML = '';
+
+            document.getElementById('subCounter').textContent = `Gồm ${currentQ.questions.length} câu hỏi trong bài này`;
+            document.getElementById('questionText').textContent = "Chọn đáp án đúng cho từng câu hỏi bên dưới:";
+
+            currentQ.questions.forEach((subQ, qIdx) => {
+                const block = document.createElement('div');
+                block.className = "p-4 rounded-2xl bg-black/35 border border-amber-500/25 flex flex-col gap-3";
+
+                const qTitle = document.createElement('div');
+                qTitle.className = "font-bold text-amber-200 text-sm md:text-base";
+                qTitle.textContent = subQ.q;
+                block.appendChild(qTitle);
+
+                const grid = document.createElement('div');
+                grid.className = "grid grid-cols-1 sm:grid-cols-2 gap-2.5";
+
+                subQ.opts.forEach((optText, optIdx) => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = "option-card w-full text-left p-3 rounded-xl bg-amber-950/60 hover:bg-amber-900/75 border border-amber-500/30 text-amber-50 font-medium text-sm flex items-start gap-2.5 transition cursor-pointer";
+                    btn.innerHTML = `
+                        <span class="flex-grow leading-snug"><strong class="text-amber-300 mr-1">${String.fromCharCode(65 + optIdx)}.</strong>${optText}</span>
+                    `;
+                    btn.onclick = () => selectPassageOption(qIdx, optIdx, btn, grid);
+                    grid.appendChild(btn);
+                });
+
+                block.appendChild(grid);
+                optionsContainer.appendChild(block);
+            });
+        }
+
+        function selectPassageOption(qIdx, selectedIdx, selectedBtn, gridEl) {
+            const buttons = gridEl.querySelectorAll('button');
+            if (buttons[0].disabled) return;
+            buttons.forEach(b => { b.disabled = true; });
+
+            const currentPassage = activeList[currentIndex];
+            const subQ = currentPassage.questions[qIdx];
+
+            if (selectedIdx === subQ.ans) {
+                correctCount++;
+                selectedBtn.classList.add('correct-choice');
+            } else {
+                incorrectCount++;
+                selectedBtn.classList.add('wrong-choice', 'animate-shake');
+                if (buttons[subQ.ans]) {
+                    buttons[subQ.ans].classList.add('correct-choice');
+                }
+            }
+
+            answeredInCurrentPassage++;
+            updateHeader();
+
+            if (answeredInCurrentPassage >= currentPassage.questions.length) {
+                const nextContainer = document.getElementById('nextBtnContainer');
+                nextContainer.classList.remove('hidden');
+                nextContainer.classList.add('flex');
+            }
+        }
+
+        function goToNextQuestion() {
+            currentIndex++;
+            if (currentIndex < activeList.length) {
+                renderQuestion();
+                updateHeader();
+            } else {
+                showResult();
+            }
+        }
+
+        document.addEventListener('keydown', (e) => {
+            const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+            if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+            const quizScreen = document.getElementById('quizScreen');
+            if (!quizScreen || quizScreen.classList.contains('hidden')) return;
+
+            if (e.key === ' ' || e.key === 'Enter') {
+                const nextContainer = document.getElementById('nextBtnContainer');
+                if (!nextContainer.classList.contains('hidden')) {
+                    e.preventDefault();
+                    goToNextQuestion();
+                }
+            }
+        });
+
+        function showResult() {
+            document.getElementById('progressBar').style.width = '100%';
+            document.getElementById('quizScreen').classList.add('hidden');
+            const resultScreen = document.getElementById('resultScreen');
+            resultScreen.classList.remove('hidden');
+            resultScreen.classList.add('flex');
+
+            const total = totalQuestionsCount;
+            const accuracy = total > 0 ? Math.round((correctCount / total) * 100) : 0;
+            document.getElementById('resultTotal').textContent = total;
+            document.getElementById('resultCorrect').textContent = correctCount;
+            document.getElementById('resultAccuracy').textContent = `${accuracy}%`;
+            document.getElementById('resultSubtitle').textContent = `Bạn đã hoàn thành ${total} câu hỏi trong phần thi này.`;
+        }
+
+        function restartQuiz() {
+            initQuiz();
+        }
+
+        window.onload = initQuiz;
+    </script>
+</body>
+</html>
